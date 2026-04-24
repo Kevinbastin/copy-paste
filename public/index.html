@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="QuickClip — Instantly share text, passwords, code & files between devices. Peer-to-peer, no sign-up, everything disappears.">
+  <meta name="theme-color" content="#0a0a1a">
+  <title>QuickClip — Instant Device-to-Device Sharing</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- PeerJS for WebRTC peer-to-peer -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Animated Background -->
+  <div class="bg-gradient"></div>
+  <div class="bg-grid"></div>
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="orb orb-4"></div>
+  </div>
+
+  <!-- ════════════════ Connect View ════════════════ -->
+  <div id="connect-view" class="view active">
+    <div class="connect-container">
+
+      <!-- Logo -->
+      <div class="logo-section">
+        <div class="logo-badge">
+          <div class="logo-badge-inner">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"/>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+          </div>
+          <div class="logo-badge-ring"></div>
+        </div>
+        <h1 class="logo-text">
+          <span class="logo-copy">Quick</span><span class="logo-paste">Clip</span>
+        </h1>
+        <p class="logo-tagline">Share text, passwords, code & files between devices instantly.<br>Peer-to-peer. No sign-up. Everything vanishes.</p>
+      </div>
+
+      <!-- Action Cards -->
+      <div class="action-cards">
+
+        <button class="action-card" id="card-create" type="button">
+          <div class="action-card-glow"></div>
+          <div class="action-card-content">
+            <div class="action-icon action-icon-create">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M12 5v14M5 12h14"/>
+              </svg>
+            </div>
+            <div class="action-text">
+              <h2>Create Room</h2>
+              <p>Generate a secure code and share it with the other device</p>
+            </div>
+            <div class="action-arrow">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </div>
+        </button>
+
+        <div class="divider-or"><span>or</span></div>
+
+        <div class="action-card action-card-join" id="card-join">
+          <div class="action-card-glow"></div>
+          <div class="action-card-content">
+            <div class="action-icon action-icon-join">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/>
+              </svg>
+            </div>
+            <div class="action-text" style="flex:1">
+              <h2>Join Room</h2>
+              <p>Enter the code from the other device to connect</p>
+            </div>
+          </div>
+          <div class="join-form">
+            <div class="code-input-wrapper">
+              <input type="text" id="input-code" class="code-input" placeholder="Enter 6-digit code" maxlength="6" autocomplete="off" spellcheck="false" autocapitalize="characters">
+            </div>
+            <button class="btn btn-accent" id="btn-join" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              Connect
+            </button>
+          </div>
+          <p class="error-msg" id="join-error"></p>
+        </div>
+      </div>
+
+      <!-- Trust Badges -->
+      <div class="trust-badges">
+        <div class="trust-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Peer-to-peer encrypted
+        </div>
+        <div class="trust-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Auto-deletes in 5 min
+        </div>
+        <div class="trust-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Zero accounts
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════ Room View ════════════════ -->
+  <div id="room-view" class="view">
+    <div class="room-container">
+
+      <!-- Top Bar -->
+      <nav class="topbar glass-panel">
+        <div class="topbar-left">
+          <button class="icon-btn" id="btn-leave" title="Leave Room" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          </button>
+          <div class="room-code-chip" id="room-code-chip" title="Click to copy">
+            <span class="chip-label">ROOM</span>
+            <span class="chip-code" id="room-code-display">------</span>
+            <svg class="chip-copy-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="status-pill" id="status-pill">
+            <span class="status-dot"></span>
+            <span class="status-text" id="status-text">Waiting...</span>
+          </div>
+          <div class="timer-pill" id="timer-pill">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span id="expiry-time">5:00</span>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Compose -->
+      <div class="compose glass-panel">
+        <div class="compose-tabs">
+          <button class="compose-tab active" data-type="text" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            Text
+          </button>
+          <button class="compose-tab" data-type="password" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+            Password
+          </button>
+          <button class="compose-tab" data-type="code" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            Code
+          </button>
+          <button class="compose-tab" data-type="file" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9z"/><polyline points="13 2 13 9 20 9"/></svg>
+            File
+          </button>
+        </div>
+        <div class="compose-body">
+          <input type="text" id="item-label" class="compose-field compose-label-field" placeholder="Label (optional)" autocomplete="off" spellcheck="false">
+          <textarea id="item-content" class="compose-field compose-content-field" placeholder="Type or paste content here..." rows="3" spellcheck="false"></textarea>
+          
+          <div id="item-file-wrapper" class="compose-file-wrapper" style="display: none;">
+            <input type="file" id="item-file" class="file-input">
+            <div class="file-label">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>Click to choose or drag & drop</span>
+              <span class="file-name" id="selected-file-name"></span>
+            </div>
+          </div>
+        </div>
+        <div class="compose-footer">
+          <span class="compose-hint">Ctrl + Enter to send</span>
+          <button class="btn btn-accent btn-send" id="btn-send" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            Share
+          </button>
+        </div>
+      </div>
+
+      <!-- Items Feed -->
+      <div class="feed">
+        <div class="feed-header">
+          <h2 class="feed-title">Shared Items</h2>
+          <button class="btn-ghost" id="btn-clear-all" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+            Clear all
+          </button>
+        </div>
+        <div class="feed-list" id="feed-list">
+          <div class="empty-state" id="empty-state">
+            <div class="empty-icon">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+                <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+            </div>
+            <p class="empty-title">Nothing shared yet</p>
+            <p class="empty-subtitle">Type something above and hit Share — it'll appear on both devices instantly.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Toast Container ═══ -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- ═══ Expired Modal ═══ -->
+  <div class="modal-backdrop" id="modal-expired">
+    <div class="modal glass-panel">
+      <div class="modal-icon-wrap">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </div>
+      <h2>Room Expired</h2>
+      <p>This room timed out due to inactivity. All shared items are gone forever.</p>
+      <button class="btn btn-accent" id="btn-go-home" type="button">Start Over</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
